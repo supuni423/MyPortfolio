@@ -14,10 +14,9 @@ import type { MetaData } from '~/types';
 export const prerender = true;
 
 export const getStaticPaths = (async () => {
-  // smartclinic and mentora-mobile have their own custom-designed pages
-  // (src/pages/projects/smartclinic.astro, mentora-mobile.astro) — excluded here
-  // to avoid a route collision with those static files.
-  const customPageIds = new Set(['smartclinic', 'mentora-mobile']);
+  // These projects have custom-designed pages alongside their collection data.
+  // Exclude them here to avoid collisions with the static project routes.
+  const customPageIds = new Set(['smartclinic', 'mentora-mobile', 'wanderlyy', 'swiftdrop', 'studyhub']);
   const entries = await getCollection('projects', ({ id, data }) => !data.draft && !customPageIds.has(id));
   return Promise.all(
     entries.map(async (entry) => {
@@ -58,7 +57,11 @@ const links = [
     <article>
       <header>
         <div class="max-w-3xl mx-auto mt-0 mb-2 px-4 sm:px-6 flex flex-wrap items-center gap-2 text-sm">
-          {project.category && <span class="font-semibold uppercase tracking-wide text-primary">{project.category}</span>}
+          {
+            project.category && (
+              <span class="font-semibold uppercase tracking-wide text-primary">{project.category}</span>
+            )
+          }
           {
             project.status === 'ongoing' && (
               <span class="rounded-full bg-blue-100 px-2 py-0.5 font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
@@ -68,7 +71,9 @@ const links = [
           }
         </div>
 
-        <h1 class="px-4 sm:px-6 max-w-3xl mx-auto text-4xl md:text-5xl font-bold leading-tighter tracking-tighter font-heading">
+        <h1
+          class="px-4 sm:px-6 max-w-3xl mx-auto text-4xl md:text-5xl font-bold leading-tighter tracking-tighter font-heading"
+        >
           {project.title}
         </h1>
 

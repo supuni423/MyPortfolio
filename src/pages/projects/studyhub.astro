@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+  <head
+    ><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>StudyHub — Case Study</title>
+    <meta
+      name="claude:search"
+      content="Portfolio case study for StudyHub, a Java Swing LAN study workspace built for a network programming group assignment. Covers UDP discovery and presence with sequence tracking, NIO chat, TLS 1.3 with TOFU pinning and verified file transfer. Deep indigo and cyan design."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    />
+    <style is:global>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #f5f6ff;
+        --surface: #fff;
+        --ink: #12153a;
+        --mute: #566b78;
+        --line: #dde0f7;
+        --teal: #4a52d9;
+        --mint: #0a7f99;
+        --soft: #e8eaff;
+        --navy: #0b0e24;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #0a0d20;
+          --surface: #141836;
+          --ink: #e8f3f5;
+          --mute: #8fa6b3;
+          --line: #272d5c;
+          --teal: #8d95ff;
+          --mint: #3fd0e8;
+          --soft: #1c2147;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #0a0d20;
+        --surface: #141836;
+        --ink: #e8f3f5;
+        --mute: #8fa6b3;
+        --line: #272d5c;
+        --teal: #8d95ff;
+        --mint: #3fd0e8;
+        --soft: #1c2147;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+        scroll-behavior: smooth;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          'Outfit',
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .hero {
+        background: var(--navy);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        padding: 72px 0 0;
+      }
+      .hero::before {
+        content: '';
+        position: absolute;
+        top: -180px;
+        right: -120px;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(141, 149, 255, 0.22), transparent 65%);
+      }
+      .hero::after {
+        content: '';
+        position: absolute;
+        bottom: -160px;
+        left: -120px;
+        width: 460px;
+        height: 460px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(63, 208, 232, 0.14), transparent 65%);
+      }
+      .hero .wrap {
+        position: relative;
+        z-index: 1;
+      }
+      .tag {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 99px;
+        border: 1px solid rgba(141, 149, 255, 0.35);
+        background: rgba(141, 149, 255, 0.1);
+        color: #8d95ff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 7vw, 4.6rem);
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        line-height: 1.04;
+        margin: 20px 0 16px;
+      }
+      h1 span {
+        background: linear-gradient(90deg, #8d95ff, #3fd0e8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lead {
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 1.12rem;
+        max-width: 620px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 1px;
+        margin-top: 48px;
+        background: rgba(255, 255, 255, 0.1);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .meta div {
+        background: var(--navy);
+        padding: 20px 18px 24px;
+      }
+      .meta b {
+        display: block;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 4px;
+      }
+      .meta span {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      section {
+        padding: 72px 0 0;
+      }
+      .eyebrow {
+        color: var(--teal);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        margin-bottom: 14px;
+      }
+      h3 {
+        font-size: 1.02rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      p {
+        color: var(--mute);
+        max-width: 720px;
+      }
+      p + p {
+        margin-top: 12px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        margin-top: 28px;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      .card p {
+        font-size: 0.92rem;
+      }
+      .ico {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        margin-bottom: 12px;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+        gap: 12px;
+        margin-top: 28px;
+        counter-reset: s;
+      }
+      .flow div {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        counter-increment: s;
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+      .flow div::before {
+        content: counter(s);
+        display: flex;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8d95ff, #3fd0e8);
+        color: #0b1020;
+        font-weight: 800;
+        font-size: 0.78rem;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      .flow small {
+        display: block;
+        color: var(--mute);
+        font-weight: 400;
+        font-size: 0.8rem;
+        margin-top: 2px;
+      }
+      .scroll {
+        overflow-x: auto;
+        margin-top: 28px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+      }
+      th,
+      td {
+        padding: 12px 18px;
+        text-align: left;
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .y {
+        color: var(--mint);
+        font-weight: 700;
+      }
+      .n {
+        color: #d93646;
+        font-weight: 700;
+      }
+      .arch {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .node {
+        flex: 1 1 200px;
+        border-radius: 18px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .node.fe {
+        border-top: 3px solid #8d95ff;
+      }
+      .node.be {
+        border-top: 3px solid #7c6cf0;
+      }
+      .node.db {
+        border-top: 3px solid #5b8def;
+      }
+      .node.ai {
+        border-top: 3px solid #ffb547;
+        border-style: dashed;
+        border-top-style: solid;
+      }
+      .node small {
+        display: block;
+        color: var(--mute);
+        font-size: 0.8rem;
+        margin-top: 6px;
+      }
+      .arrow {
+        align-self: center;
+        color: var(--teal);
+        font-weight: 800;
+        font-size: 1.3rem;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .chip {
+        padding: 7px 14px;
+        border-radius: 99px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.85em;
+        background: var(--soft);
+        padding: 2px 7px;
+        border-radius: 6px;
+        color: var(--teal);
+      }
+      .sw {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+      .sw div {
+        width: 96px;
+        height: 64px;
+        border-radius: 14px;
+        padding: 8px 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: flex-end;
+        color: #0b1020;
+      }
+      .quote {
+        margin-top: 28px;
+        padding: 24px 26px;
+        border-radius: 18px;
+        background: var(--navy);
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 500;
+        border-left: 4px solid #8d95ff;
+      }
+      .quote span {
+        color: #8d95ff;
+      }
+      .st {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 99px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        margin-bottom: 10px;
+      }
+      .st.done {
+        background: rgba(63, 208, 232, 0.15);
+        color: var(--mint);
+      }
+      .st.prog {
+        background: rgba(255, 181, 71, 0.18);
+        color: #b97400;
+      }
+      .st.plan {
+        background: var(--soft);
+        color: var(--mute);
+      }
+      footer {
+        margin-top: 88px;
+        background: var(--navy);
+        color: rgba(255, 255, 255, 0.6);
+        padding: 40px 0;
+        font-size: 0.88rem;
+      }
+      footer a {
+        color: #8d95ff;
+        text-decoration: none;
+        font-weight: 600;
+        margin-right: 18px;
+      }
+      @media (max-width: 640px) {
+        .hero {
+          padding-top: 48px;
+        }
+        section {
+          padding-top: 56px;
+        }
+        .arrow {
+          display: none;
+        }
+      }
+    </style>
+    <style is:global>
+      .project-screenshots {
+        padding: 52px 0;
+        background: var(--surface-sunken, #f3f5f7);
+        border-block: 1px solid var(--border, #ddd);
+      }
+      .project-screenshots h2 {
+        font:
+          600 1.5rem Outfit,
+          system-ui,
+          sans-serif;
+        color: var(--ink, #16222c);
+        margin: 0 0 24px;
+      }
+      .screenshot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .screenshot-grid figure {
+        margin: 0;
+      }
+      .screenshot-grid img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 660px;
+        object-fit: contain;
+        object-position: top;
+        border: 1px solid var(--border, #ddd);
+        border-radius: 12px;
+        background: #111;
+        box-shadow: var(--shadow, 0 8px 24px #0002);
+      }
+      .screenshot-grid figcaption {
+        margin-top: 8px;
+        color: var(--mist, #64748b);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head><body>
+    <header class="hero">
+      <div class="wrap">
+        <span class="tag">● Case Study · Desktop · Network Programming</span>
+        <h1>Study<span>Hub</span></h1><p class="lead">
+          A local desktop workspace for study groups: auto-discovered workspaces, encrypted chat, typing indicators and
+          verified file sharing over a trusted LAN.
+        </p><div class="meta">
+          <div><b>Role</b><span>Member 4 · UDP discovery and presence</span></div><div>
+            <b>Team</b><span>Group 17 · 5 members</span>
+          </div><div><b>Stack</b><span>Java 17 · Swing · NIO · TLS</span></div><div>
+            <b>Status</b><span>Built, with integration tests</span>
+          </div>
+        </div><div style="height:40px"></div>
+      </div>
+    </header>
+    <section class="project-screenshots" aria-label="Project screenshots">
+      <div class="wrap">
+        <h2>Project screenshots</h2><div class="screenshot-grid">
+          <figure>
+            <img
+              src="/project-screenshots/studyhub/01.png"
+              alt="Welcome and workspace discovery"
+              loading="lazy"
+            /><figcaption>Welcome and workspace discovery</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/project-screenshots/studyhub/02.png"
+              alt="Study room and shared files"
+              loading="lazy"
+            /><figcaption>Study room and shared files</figcaption>
+          </figure>
+          <figure>
+            <img src="/project-screenshots/studyhub/03.png" alt="Networking diagnostics" loading="lazy" /><figcaption>
+              Networking diagnostics
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/project-screenshots/studyhub/04.png"
+              alt="UDP discovery and presence"
+              loading="lazy"
+            /><figcaption>UDP discovery and presence</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <main class="wrap">
+      <section>
+        <div class="eyebrow">01 · The problem</div><h2>
+          A study group needs a private workspace, not a cloud account
+        </h2><p>
+          Study groups on the same Wi-Fi often fall back to public chat apps just to share a file or ask a question.
+          StudyHub is a local desktop workspace: rooms, chat with typing indicators, shared files and persistent
+          accounts, running between laptops on a trusted LAN.
+        </p><p>
+          It is a group assignment for Network Programming (Group 17, five members), written in Java SE 17 with Swing
+          and no external libraries. Each member owned one networking technique and demonstrated it inside the same
+          product.
+        </p><div class="flow">
+          <div>Discover<small>host announces itself over UDP</small></div><div>
+            Join<small>pick a workspace card</small>
+          </div><div>Authenticate<small>TLS 1.3 sign-in</small></div><div>
+            Chat<small>framed NIO messages</small>
+          </div><div>Present<small>typing and online status</small></div><div>
+            Share<small>verified file transfer</small>
+          </div>
+        </div>
+      </section><section>
+        <div class="eyebrow">02 · Team</div><h2>Five members, five networking modules</h2><div class="scroll">
+          <table>
+            <tr><th>Member</th><th>Package</th><th>Focus</th></tr><tr
+              ><td>1</td><td><code>nio</code></td><td>Selector loop, framed chat, growing history buffers</td></tr
+            ><tr
+              ><td>2</td><td><code>transfer</code></td><td>TCP file upload and download with streaming SHA-256</td></tr
+            ><tr><td>3</td><td><code>security</code></td><td>TLS 1.3, X.509 identity, TOFU pinning, AES-GCM</td></tr><tr
+              ><td><b>4 (me)</b></td><td><code>udp</code></td><td><b>Discovery, presence and typing heartbeats</b></td
+              ></tr
+            ><tr
+              ><td>5</td><td><code>concurrent</code></td><td>Worker pool, async file search and link previews</td></tr>
+          </table>
+        </div>
+      </section><section>
+        <div class="eyebrow">03 · My module</div><h2>Connectionless networking with UDP</h2><p>
+          I built the part that makes the app feel alive: finding workspaces without typing an address, and showing who
+          is online and typing.
+        </p><div class="grid">
+          <div class="card">
+            <div class="ico">📡</div><h3>Workspace discovery</h3><p>
+              The host broadcasts its workspace name and address on UDP 9876. The joining laptop shows workspace cards
+              with name, IP and online count.
+            </p>
+          </div><div class="card">
+            <div class="ico">💓</div><h3>Presence pulses</h3><p>
+              A listener on UDP 9877 receives typing and presence heartbeats and feeds them into the chat server.
+            </p>
+          </div><div class="card">
+            <div class="ico">🔢</div><h3>Sequence tracking</h3><p>
+              Each user’s datagrams carry a rising sequence number, and stale or out-of-order packets are dropped.
+            </p>
+          </div><div class="card">
+            <div class="ico">🌐</div><h3>Per-adapter broadcast</h3><p>
+              The host sends on every active network adapter’s subnet broadcast, and the listener trusts the real packet
+              sender, not a claimed address.
+            </p>
+          </div>
+        </div><div class="quote">
+          <span>Why it matters:</span> UDP never promises order or delivery. A “stopped typing” packet arriving after a “typing”
+          packet would show the wrong state, so the sequence number decides which one wins.
+        </div>
+      </section><section>
+        <div class="eyebrow">04 · Architecture</div><h2>Several protocols, each for its job</h2><p>
+          One workspace runs several services side by side. Choosing a protocol per job was the core design idea.
+        </p><div class="scroll">
+          <table>
+            <tr><th>Port</th><th>Protocol</th><th>Used for</th></tr><tr
+              ><td>9876 / 9877</td><td>UDP</td><td>Discovery broadcast and presence pulses</td></tr
+            ><tr><td>9000</td><td>TCP (NIO)</td><td>Framed chat messages and history</td></tr><tr
+              ><td>9001</td><td>TCP</td><td>File transfer</td></tr
+            ><tr><td>9443</td><td>TCP + TLS 1.3</td><td>Authentication and registration</td></tr>
+          </table>
+        </div><div class="chips">
+          <span class="chip">Java SE 17</span><span class="chip">Swing + Java2D</span><span class="chip"
+            >NIO selectors</span
+          ><span class="chip">TLS 1.3</span><span class="chip">AES-128-GCM</span><span class="chip">SHA-256</span><span
+            class="chip">Zero external libraries</span>
+        </div>
+      </section><section>
+        <div class="eyebrow">05 · Security</div><h2>Honest about what is protected</h2><div class="grid">
+          <div class="card">
+            <div class="ico">🔒</div><h3>TLS 1.3 sign-in</h3><p>
+              A self-signed certificate is created on first host start. Joining clients pin its fingerprint using Trust
+              On First Use, and a changed pin is rejected before credentials are sent.
+            </p>
+          </div><div class="card">
+            <div class="ico">🧬</div><h3>Verified files</h3><p>
+              Streaming SHA-256 checks every transfer. A built-in tamper simulation flips one byte to show the mismatch
+              being rejected.
+            </p>
+          </div><div class="card">
+            <div class="ico">📝</div><h3>Clear limits</h3><p>
+              Encryption is host-managed, not end-to-end, and the app is meant for trusted LANs. The README states this
+              plainly.
+            </p>
+          </div>
+        </div>
+      </section><section>
+        <div class="eyebrow">06 · Challenges and lessons</div><h2>What networks taught the team</h2><div class="grid">
+          <div class="card">
+            <div class="ico">🚧</div><h3>Blocked broadcasts</h3><p>
+              Guest Wi-Fi and router client isolation can stop discovery, so there is a <b>Connect with IP Address</b> fallback
+              with a copy-address button.
+            </p>
+          </div><div class="card">
+            <div class="ico">🔀</div><h3>Many network adapters</h3><p>
+              Laptops with VPNs or several adapters advertise confusing addresses, so the host prefers private Wi-Fi
+              addresses and deduplicates by IP and workspace name.
+            </p>
+          </div><div class="card">
+            <div class="ico">🧪</div><h3>Test across processes</h3><p>
+              A headless suite starts a real server and checks TLS, uploads, tamper rejection and live chat from a
+              separate client process.
+            </p>
+          </div>
+        </div>
+      </section><section>
+        <div class="eyebrow">07 · Design</div><h2>A calm, modern Swing interface</h2><p>
+          Swing can look dated, so the interface uses custom Java2D components: rounded panels, pill buttons, avatars
+          and toast notifications in a deep indigo theme. A hidden diagnostics drawer, opened with Ctrl+Shift+I, shows
+          live packet activity for evaluation.
+        </p><div class="sw">
+          <div style="background:#0b0e24;color:#fff">#0B0E24</div><div style="background:#8d95ff;color:#06202a">
+            #8D95FF
+          </div><div style="background:#3fd0e8;color:#06202a">#3FD0E8</div><div
+            style="background:#e8eaff;color:#06202a"
+          >
+            #E8EAFF
+          </div><div style="background:#ffb547;color:#06202a">#FFB547</div>
+        </div>
+      </section><section>
+        <div class="eyebrow">08 · Progress</div><h2>Where it stands</h2><div class="grid">
+          <div class="card">
+            <span class="st done">BUILT</span><h3>Workspace</h3><p>
+              Rooms, encrypted chat, typing indicators, file sharing, persistent accounts and a themed UI.
+            </p>
+          </div><div class="card">
+            <span class="st done">BUILT</span><h3>Verification</h3><p>
+              Integration suite plus UI and server lifecycle tests.
+            </p>
+          </div><div class="card">
+            <span class="st plan">NEXT</span><h3>Ideas</h3><p>
+              Ordered-delivery tests for presence and a packaged installer.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main><footer>
+      <div class="wrap">
+        <p style="color:rgba(255,255,255,.85);font-weight:600;margin-bottom:4px">Supuni Dissanayake</p>
+        <p style="color:rgba(255,255,255,.5);margin-bottom:16px">Third-year IT undergraduate, University of Moratuwa</p>
+        <a href="https://github.com/supuni423">GitHub</a><a href="https://linkedin.com/in/supuni-dissanayake-081818315"
+          >LinkedIn</a
+        >
+      </div>
+    </footer></body>
+</html>

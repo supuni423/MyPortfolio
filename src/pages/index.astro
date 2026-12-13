@@ -19,8 +19,8 @@ const metadata = {
 };
 
 const projects = await getProjects();
-const featuredIds = ['mentora', 'spendly', 'smartclinic', 'aes-glove', 'mentora-mobile'];
-const otherIds = ['mgs-erp', 'unigo', 'umisf-website', '3d-city-explorer'];
+const featuredIds = ['wanderlyy', 'swiftdrop', 'mentora', 'spendly', 'smartclinic', 'aes-glove', 'mentora-mobile'];
+const otherIds = ['studyhub', 'mgs-erp', 'unigo', 'umisf-website', '3d-city-explorer'];
 const isDefined = <T,>(value: T | undefined): value is T => value !== undefined;
 const featuredProjects = featuredIds.map((id) => projects.find((p) => p.id === id)).filter(isDefined);
 const otherProjects = otherIds.map((id) => projects.find((p) => p.id === id)).filter(isDefined);
@@ -78,15 +78,15 @@ const contactLinks = [
     <Headline tagline="About Me" title="A little about me" />
     <div class="max-w-3xl mx-auto space-y-6 text-lg text-muted dark:text-slate-400">
       <p>
-        Motivated 3rd-year Information Technology undergraduate at the University of Moratuwa with hands-on
-        experience in full-stack web development and academic software projects. Strong interest in Software
-        Engineering, Full-Stack Development, and UI/UX Design, with a passion for creating user-friendly and visually
-        appealing digital experiences.
+        Motivated 3rd-year Information Technology undergraduate at the University of Moratuwa with hands-on experience
+        in full-stack web development and academic software projects. Strong interest in Software Engineering,
+        Full-Stack Development, and UI/UX Design, with a passion for creating user-friendly and visually appealing
+        digital experiences.
       </p>
       <p>
         Skilled in developing responsive web applications using modern technologies and proficient in graphic design
-        using Adobe Creative Suite tools. Eager to combine technical and creative skills to build efficient,
-        impactful software solutions.
+        using Adobe Creative Suite tools. Eager to combine technical and creative skills to build efficient, impactful
+        software solutions.
       </p>
     </div>
   </WidgetWrapper>
@@ -209,8 +209,8 @@ const contactLinks = [
     <Fragment slot="content">
       <p>
         Active Member, University of Moratuwa Badminton Team (2024–Present). 2nd Place, Women's Badminton Team at the
-        Sri Lanka University Games (SLUG) 2025. Winner, Inter-Department Badminton Tournament (ShuttleStorm) 2025.
-        Also helped organize the UMISF Badminton Tournament, an island-wide competitive event, in 2025/2026.
+        Sri Lanka University Games (SLUG) 2025. Winner, Inter-Department Badminton Tournament (ShuttleStorm) 2025. Also
+        helped organize the UMISF Badminton Tournament, an island-wide competitive event, in 2025/2026.
       </p>
     </Fragment>
   </Content>
@@ -224,8 +224,8 @@ const contactLinks = [
     <Fragment slot="content">
       <p>
         Member of MoraSpirit's Creative Design Pillar (2024/2025), contributing to creative and design-related
-        activities. Holds a Diploma in Graphic Design from SIPWAY Campus, and works with Figma, Canva, Adobe
-        Photoshop, and Adobe Illustrator.
+        activities. Holds a Diploma in Graphic Design from SIPWAY Campus, and works with Figma, Canva, Adobe Photoshop,
+        and Adobe Illustrator.
       </p>
     </Fragment>
   </Content>

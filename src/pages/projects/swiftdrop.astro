@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+  <head
+    ><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SwiftDrop — Case Study</title>
+    <meta
+      name="claude:search"
+      content="Portfolio case study for SwiftDrop, a nine-member courier platform with Spring Boot microservices and a React frontend. Covers the frontend and real-time UI role, design tokens from Figma, role-based routing and Server-Sent Events live tracking. Orange and navy design."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    />
+    <style is:global>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #f5f7fa;
+        --surface: #fff;
+        --ink: #0f1a2e;
+        --mute: #566b78;
+        --line: #dce2ea;
+        --teal: #d95a0a;
+        --mint: #047d6b;
+        --soft: #fff1e7;
+        --navy: #0f1a2e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #0b1424;
+          --surface: #142038;
+          --ink: #e8f3f5;
+          --mute: #8fa6b3;
+          --line: #263654;
+          --teal: #ff7a2e;
+          --mint: #2dd4b8;
+          --soft: #1f2d47;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #0b1424;
+        --surface: #142038;
+        --ink: #e8f3f5;
+        --mute: #8fa6b3;
+        --line: #263654;
+        --teal: #ff7a2e;
+        --mint: #2dd4b8;
+        --soft: #1f2d47;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+        scroll-behavior: smooth;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          'Outfit',
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .hero {
+        background: var(--navy);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        padding: 72px 0 0;
+      }
+      .hero::before {
+        content: '';
+        position: absolute;
+        top: -180px;
+        right: -120px;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 122, 46, 0.22), transparent 65%);
+      }
+      .hero::after {
+        content: '';
+        position: absolute;
+        bottom: -160px;
+        left: -120px;
+        width: 460px;
+        height: 460px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(45, 212, 184, 0.14), transparent 65%);
+      }
+      .hero .wrap {
+        position: relative;
+        z-index: 1;
+      }
+      .tag {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 99px;
+        border: 1px solid rgba(255, 122, 46, 0.35);
+        background: rgba(255, 122, 46, 0.1);
+        color: #ff7a2e;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 7vw, 4.6rem);
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        line-height: 1.04;
+        margin: 20px 0 16px;
+      }
+      h1 span {
+        background: linear-gradient(90deg, #ff7a2e, #2dd4b8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lead {
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 1.12rem;
+        max-width: 620px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 1px;
+        margin-top: 48px;
+        background: rgba(255, 255, 255, 0.1);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .meta div {
+        background: var(--navy);
+        padding: 20px 18px 24px;
+      }
+      .meta b {
+        display: block;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 4px;
+      }
+      .meta span {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      section {
+        padding: 72px 0 0;
+      }
+      .eyebrow {
+        color: var(--teal);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        margin-bottom: 14px;
+      }
+      h3 {
+        font-size: 1.02rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      p {
+        color: var(--mute);
+        max-width: 720px;
+      }
+      p + p {
+        margin-top: 12px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        margin-top: 28px;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      .card p {
+        font-size: 0.92rem;
+      }
+      .ico {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        margin-bottom: 12px;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+        gap: 12px;
+        margin-top: 28px;
+        counter-reset: s;
+      }
+      .flow div {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        counter-increment: s;
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+      .flow div::before {
+        content: counter(s);
+        display: flex;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff7a2e, #2dd4b8);
+        color: #1a0d00;
+        font-weight: 800;
+        font-size: 0.78rem;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      .flow small {
+        display: block;
+        color: var(--mute);
+        font-weight: 400;
+        font-size: 0.8rem;
+        margin-top: 2px;
+      }
+      .scroll {
+        overflow-x: auto;
+        margin-top: 28px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+      }
+      th,
+      td {
+        padding: 12px 18px;
+        text-align: left;
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .y {
+        color: var(--mint);
+        font-weight: 700;
+      }
+      .n {
+        color: #d93646;
+        font-weight: 700;
+      }
+      .arch {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .node {
+        flex: 1 1 200px;
+        border-radius: 18px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .node.fe {
+        border-top: 3px solid #ff7a2e;
+      }
+      .node.be {
+        border-top: 3px solid #7c6cf0;
+      }
+      .node.db {
+        border-top: 3px solid #5b8def;
+      }
+      .node.ai {
+        border-top: 3px solid #ffb547;
+        border-style: dashed;
+        border-top-style: solid;
+      }
+      .node small {
+        display: block;
+        color: var(--mute);
+        font-size: 0.8rem;
+        margin-top: 6px;
+      }
+      .arrow {
+        align-self: center;
+        color: var(--teal);
+        font-weight: 800;
+        font-size: 1.3rem;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .chip {
+        padding: 7px 14px;
+        border-radius: 99px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.85em;
+        background: var(--soft);
+        padding: 2px 7px;
+        border-radius: 6px;
+        color: var(--teal);
+      }
+      .sw {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+      .sw div {
+        width: 96px;
+        height: 64px;
+        border-radius: 14px;
+        padding: 8px 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: flex-end;
+        color: #1a0d00;
+      }
+      .quote {
+        margin-top: 28px;
+        padding: 24px 26px;
+        border-radius: 18px;
+        background: var(--navy);
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 500;
+        border-left: 4px solid #ff7a2e;
+      }
+      .quote span {
+        color: #ff7a2e;
+      }
+      .st {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 99px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        margin-bottom: 10px;
+      }
+      .st.done {
+        background: rgba(45, 212, 184, 0.15);
+        color: var(--mint);
+      }
+      .st.prog {
+        background: rgba(255, 181, 71, 0.18);
+        color: #b97400;
+      }
+      .st.plan {
+        background: var(--soft);
+        color: var(--mute);
+      }
+      footer {
+        margin-top: 88px;
+        background: var(--navy);
+        color: rgba(255, 255, 255, 0.6);
+        padding: 40px 0;
+        font-size: 0.88rem;
+      }
+      footer a {
+        color: #ff7a2e;
+        text-decoration: none;
+        font-weight: 600;
+        margin-right: 18px;
+      }
+      @media (max-width: 640px) {
+        .hero {
+          padding-top: 48px;
+        }
+        section {
+          padding-top: 56px;
+        }
+        .arrow {
+          display: none;
+        }
+      }
+    </style></head
+  ><body>
+    <header class="hero">
+      <div class="wrap">
+        <span class="tag">● Case Study · Web Platform · Team of 9</span>
+        <h1>Swift<span>Drop</span></h1><p class="lead">
+          An island-wide courier platform: customers book and track parcels live, merchants integrate by API,
+          dispatchers and couriers work from their own portals.
+        </p><div class="meta">
+          <div><b>Role</b><span>Frontend and real-time UI</span></div><div>
+            <b>Team</b><span>9 members · Enterprise App Dev</span>
+          </div><div><b>Stack</b><span>React · TypeScript · Spring Boot</span></div><div>
+            <b>Status</b><span>In development</span>
+          </div>
+        </div><div style="height:40px"></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section>
+        <div class="eyebrow">01 · The problem</div><h2>Four kinds of people, one parcel</h2><p>
+          A delivery touches a customer who wants live updates, a merchant creating orders, a dispatcher assigning
+          couriers, and a courier updating progress from a phone. If each uses a different tool, nobody trusts the
+          status.
+        </p><p>
+          SwiftDrop is an island-wide courier platform built by a nine-member team for Enterprise Application
+          Development. Customers book and track parcels, partner stores create orders through an API and receive
+          webhooks, and couriers update delivery progress from their phones.
+        </p><div class="flow">
+          <div>Book<small>customer picks a speed</small></div><div>
+            Assign<small>dispatcher chooses a courier</small>
+          </div><div>Deliver<small>courier updates status</small></div><div>
+            Notify<small>events trigger alerts and webhooks</small>
+          </div><div>Track<small>customer sees it live</small></div>
+        </div>
+      </section><section>
+        <div class="eyebrow">02 · My role</div><h2>Frontend and real-time UI (Role 7)</h2><p>
+          The team split the system into nine owned parts. I own the <code>frontend/</code> foundation, shared components
+          and the customer experience, so every role’s screens sit on one consistent base.
+        </p><div class="scroll">
+          <table>
+            <tr><th>What I delivered</th><th>Detail</th></tr><tr
+              ><td>Frontend foundation</td><td>Vite, React and TypeScript setup with lint and format rules</td></tr
+            ><tr><td>Design system</td><td>Tokens from my Figma design plus shared Button and StatusBadge</td></tr><tr
+              ><td>Role-based routing</td><td>Route guards that send each role to its own portal</td></tr
+            ><tr><td>App header</td><td>Shared header with navigation per role, fixed for 320px phones</td></tr><tr
+              ><td>Live tracking</td><td>A hook that streams parcel status updates into the details page</td></tr
+            ><tr><td>Booking</td><td>Fare shown for each delivery speed before the customer books</td></tr><tr
+              ><td>Documentation</td><td>Customer use case diagrams for the design report</td></tr>
+          </table>
+        </div>
+      </section><section>
+        <div class="eyebrow">03 · Live tracking</div><h2>Server-Sent Events instead of WebSockets</h2><p>
+          Tracking only flows from server to browser, so the team chose Server-Sent Events: simpler than WebSockets,
+          with automatic reconnect and no client-to-server channel needed. I wrote the React hook that consumes the
+          stream.
+        </p><div class="grid">
+          <div class="card">
+            <div class="ico">📍</div><h3>Snapshot on connect</h3><p>
+              Missed events are not replayed, so every connect delivers a snapshot that is treated as the current truth.
+            </p>
+          </div><div class="card">
+            <div class="ico">♻️</div><h3>No needless reconnects</h3><p>
+              The latest handlers are held in a ref, so a re-render never reopens the stream.
+            </p>
+          </div><div class="card">
+            <div class="ico">🏁</div><h3>Closes when done</h3><p>
+              Pass null before the parcel loads, and the stream ends after the parcel is delivered or fails.
+            </p>
+          </div>
+        </div>
+      </section><section>
+        <div class="eyebrow">04 · Architecture</div><h2>Where the frontend fits</h2><div class="arch">
+          <div class="node fe">
+            <h3>React + Vite + TypeScript</h3><small
+              >One app for customer, courier, dispatcher, merchant and admin roles</small>
+          </div><div class="arrow">→</div><div class="node be">
+            <h3>Spring Cloud Gateway</h3><small>Single entry point with JWT check, routing and rate limits</small>
+          </div><div class="arrow">→</div><div class="node db">
+            <h3>Spring Boot services</h3><small
+              >Auth, pricing, parcel, dispatch, merchant, notification and assistant services</small>
+          </div>
+        </div><p>
+          <br />Behind the services, RabbitMQ carries parcel status events to notifications, merchant webhooks with
+          retry, and live tracking. Each service has its own PostgreSQL database, and the system runs on Docker Compose
+          with Kubernetes and Helm as the bonus.
+        </p><div class="quote">
+          <span>Security principle:</span> My route guards only choose which screen to show. Every backend service still validates
+          the token itself, so hiding a page is never treated as protection.
+        </div>
+      </section><section>
+        <div class="eyebrow">05 · Design system</div><h2>From Figma to tokens</h2><p>
+          I designed the product in Figma first, then turned it into CSS variables so code and design stay in sync. Each
+          delivery status has its own colour pair, so a courier or customer can read progress at a glance.
+        </p><div class="sw">
+          <div style="background:#0F1A2E;color:#fff">#0F1A2E</div><div style="background:#FF6A13;color:#06202a">
+            #FF6A13
+          </div><div style="background:#FFF1E7;color:#06202a">#FFF1E7</div><div
+            style="background:#047D6B;color:#06202a"
+          >
+            #047D6B
+          </div><div style="background:#D92D20;color:#06202a">#D92D20</div>
+        </div><div class="chips">
+          <span class="chip">Created</span><span class="chip">Picked up</span><span class="chip">In transit</span><span
+            class="chip">Out for delivery</span
+          ><span class="chip">Delivered</span><span class="chip">Failed</span>
+        </div>
+      </section><section>
+        <div class="eyebrow">06 · Working in a team of nine</div><h2>Process that kept us shippable</h2><div
+          class="grid"
+        >
+          <div class="card">
+            <div class="ico">🔀</div><h3>Pull-request flow</h3><p>
+              Nobody pushes to the main branches. Every change goes through a PR, one approval from a backup buddy and
+              green CI.
+            </p>
+          </div><div class="card">
+            <div class="ico">📝</div><h3>Conventional commits</h3><p>
+              Messages like <code>feat(frontend): add live tracking hook</code> keep history readable.
+            </p>
+          </div><div class="card">
+            <div class="ico">📐</div><h3>Decision log</h3><p>
+              Choices such as SSE over WebSockets are recorded as short architecture decisions, with the alternatives we
+              rejected.
+            </p>
+          </div>
+        </div>
+      </section><section>
+        <div class="eyebrow">07 · Lessons</div><h2>What I am taking from it</h2><div class="grid">
+          <div class="card">
+            <div class="ico">🧱</div><h3>Shared components pay off</h3><p>
+              Moving customer pages onto one Button and StatusBadge removed visual drift across roles.
+            </p>
+          </div><div class="card">
+            <div class="ico">📱</div><h3>Test at 320px</h3><p>
+              A header that looked fine on my laptop broke on the smallest phones, so I fixed it and kept that width as
+              a baseline.
+            </p>
+          </div><div class="card">
+            <div class="ico">🤝</div><h3>Own your boundary</h3><p>
+              Agreeing exactly what the frontend owns made reviews faster and handoffs cleaner.
+            </p>
+          </div>
+        </div>
+      </section><section>
+        <div class="eyebrow">08 · Progress</div><h2>Where it stands</h2><div class="grid">
+          <div class="card">
+            <span class="st done">BUILT</span><h3>Foundation</h3><p>
+              Design tokens, shared components, route guards, header and live tracking hook.
+            </p>
+          </div><div class="card">
+            <span class="st prog">IN PROGRESS</span><h3>Customer flows</h3><p>
+              Booking with fares, deliveries list and parcel details with live updates.
+            </p>
+          </div><div class="card">
+            <span class="st plan">TEAM</span><h3>Integration</h3><p>
+              Dispatch, merchant, courier and admin screens come together with the services.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main><footer>
+      <div class="wrap">
+        <p style="color:rgba(255,255,255,.85);font-weight:600;margin-bottom:4px">Supuni Dissanayake</p>
+        <p style="color:rgba(255,255,255,.5);margin-bottom:16px">Third-year IT undergraduate, University of Moratuwa</p>
+        <a href="https://github.com/supuni423">GitHub</a><a href="https://linkedin.com/in/supuni-dissanayake-081818315"
+          >LinkedIn</a
+        >
+      </div>
+    </footer></body>
+</html>
