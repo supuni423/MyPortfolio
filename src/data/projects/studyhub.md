@@ -1,5 +1,5 @@
 ---
-title: 'StudyHub ? Local Study Group Workspace'
+title: 'StudyHub - Local Study Group Workspace'
 summary: 'A Java desktop workspace for study groups, with LAN room discovery, chat, presence, and secure file sharing.'
 order: 0
 date: 2026-12-01
